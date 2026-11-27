@@ -19,9 +19,11 @@ export function addTask(title){
     const newTask = {
         id: crypto.randomUUID() ? crypto.randomUUID() : String(Date.now()),
         title: cleanTitle,
+        createdAt: Date.now(),
         totalSeconds: 0,
         isRunning: false,
-        activeStartTime: null
+        activeStartTime: null,
+        sessions: []
     }
 
     const tasks = [newTask, ...getTasks()]
@@ -51,16 +53,34 @@ export function getCurrentTaskSeconds(task, now = Date.now()){
     return (task.totalSeconds || 0) + elapsed
 }
 
+function stopSingleTask(task, now){
 
-export function startTimer(taskId){
-    
-    console.log("eee");
-    
+    if(!task.isRunning || !task.activeStartTime) return task
+
+    const elapsed = Math.max(0, Math.floor((now - task.activeStartTime) / 1000))
+
+    const newSession = {
+        startedAt: task.activeStartTime,
+        endedAt: now,
+        seconds: elapsed
+    }
+
+    return{
+        ...task,
+        totalSeconds: (task.totalSeconds || 0) + elapsed,
+        isRunning: false,
+        activeStartTime: null,
+        sessions: [...(task.sessions || []), newSession] 
+    }
+
+}
+
+
+export function startTimer(taskId){    
 
     const now = Date.now()
     const tasks = getTasks().map((task) => {
 
-        // Task na koji smo kliknuli start
         if(task.id === taskId){
             return {
                 ...task,
@@ -68,39 +88,21 @@ export function startTimer(taskId){
                 activeStartTime: now
             }
         }
-
-        // Task koji je vec bio pokrenut
-        if(task.isRunning && task.activeStartTime){
-            const elapsed = Math.max(0, Math.floor((now - task.activeStartTime) / 1000))
-            return {
-                ...task,
-                totalSeconds: (task.totalSeconds || 0) + elapsed,
-                isRunning: false,
-                activeStartTime: null
-            }
-        }
-        return task
+        return stopSingleTask(task, now)
     })
 
     saveTasks(tasks)
     return tasks
-
+        
 }
 
 export function stopTimer(taskId){
     const now = Date.now()
     const tasks = getTasks().map((task) => {
-        if(task.id !== taskId || !task.isRunning || !task.activeStartTime){
-            return task
-        }
 
-        const elapsed = Math.max(0, Math.floor((now - task.activeStartTime) / 1000))
-        return {
-            ...task,
-            totalSeconds: (task.totalSeconds || 0) + elapsed,
-            isRunning: false,
-            activeStartTime: null
-        }
+        if(task.id !== taskId) return task
+        
+        return stopSingleTask(task, now)
     })
 
     saveTasks(tasks)

@@ -95,6 +95,8 @@ container.addEventListener("click", (e) => {
         deleteTask(id)
     }
 
+    console.log("klik:", action, id, getTasks())
+
     
 
     render()
