@@ -10,7 +10,13 @@
 
 <body>
     <div class="max-w-2xl mx-auto space-y-6">
-        <h1 class="text-2xl font-bold text-slate-900">Time Tracker</h1>
+        <div class="flex items-center justify-between mt-[20px]">
+            <h1 class="text-2xl font-bold text-slate-900">Time Tracker</h1>
+            <a href="reports.html"
+                class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">
+                Izveštaji
+            </a>
+        </div>
 
         <!-- Forma za dodavanje novog zadatka -->
         <form id="task-form" class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3">
@@ -21,8 +27,6 @@
                 + Dodaj zadatak
             </button>
         </form>
-
-        
 
         <!-- Ovde će JavaScript iscrtati zadatke -->
         <div id="tasks-container" class="space-y-3"></div>
