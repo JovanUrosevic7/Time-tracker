@@ -113,14 +113,24 @@ export function stopTimer(taskId){
 
 
 export function deleteTask(taskId){
-
-    const tasks = getTasks().filter((task) => task.id !== taskId)
-    
+    const tasks = getTasks().filter((task) => task.id !== taskId)    
     saveTasks(tasks)
     return tasks    
 }
 
+export function renameTask(taskId, newTitle){
 
+    const trimmed = newTitle.trim()
+    if(!trimmed) return
+
+    const tasks = getTasks()
+    const task = tasks.find((task) => task.id === taskId)
+    if(!task) return
+
+    task.title = trimmed
+    saveTasks(tasks)
+
+}
 
 
 
