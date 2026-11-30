@@ -132,7 +132,45 @@ export function renameTask(taskId, newTitle){
 
 }
 
+export function addManualSession(taskId, minutes, dateStr){
 
+    const numMiniutes = Number(minutes)
+    if(!Number.isFinite(numMiniutes) || numMiniutes <= 0) return
+
+    const tasks = getTasks()
+    const task = tasks.find((t) => t.id === taskId)
+    if(!task) return
+
+    const durationSeconds = Math.round(numMiniutes * 60)
+    const durationMs = durationSeconds * 1000
+
+    const now = Date.now()
+    let endedAt = now
+
+    if(dateStr){
+        const [y, m, d] = dateStr.split("-").map(Number)
+        const selectedDay = new Date(y, m - 1, d, 12, 0, 0, 0).getTime()
+        const todayStart = new Date().setHours(0, 0, 0, 0)
+        const todayEnd = new Date().setHours(23, 59, 59, 999)
+
+        endedAt = selectedDay >= todayStart && selectedDay <= todayEnd ? now : selectedDay 
+    }
+
+    const startedAt = endedAt - durationMs
+
+    if(!Array.isArray(task.sessions)) {
+        task.sessions = []
+    }
+
+    task.sessions.push({
+        startedAt,
+        endedAt,
+        seconds: durationSeconds
+    })
+
+    task.totalSeconds = (task.totalSeconds || 0) + durationSeconds
+    saveTasks(tasks)
+}
 
 
 

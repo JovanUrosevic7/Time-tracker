@@ -1,10 +1,17 @@
-import { addTask, deleteTask, formatTime, getCurrentTaskSeconds, getTasks, renameTask, startTimer, stopTimer } from "./storage.js";
+import { addManualSession, addTask, deleteTask, formatTime, getCurrentTaskSeconds, getTasks, renameTask, startTimer, stopTimer } from "./storage.js";
 
 
 const form = document.getElementById("task-form");
 const input = document.getElementById("task-input");
 const container = document.getElementById("tasks-container");
 
+function getTodayDateString(){
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = String(now.getMonth() + 1).padStart(2, "0")
+    const d = String(now.getDate()).padStart(2, "0")
+    return `${y}-${m}-${d}`;
+}
 
 function render() {
 
@@ -27,97 +34,122 @@ function render() {
 
         return `
 
-            <div class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
-                <div class="min-w-0 flex-1 pr-3">
-                    <h2 class="font-semibold text-slate-900 break-words">${task.title}</h2>
-                    <p data-time-id="${task.id}" class="font-mono text-lg text-teal-600 font-bold">
-                        ${formatTime(seconds)}
-                    </p>
+           <div class="bg-white border border-slate-200 rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                    <div class="min-w-0 flex-1 pr-3">
+                        <h2 class="font-semibold text-slate-900 break-words">${task.title}</h2>
+                        <p data-time-id="${task.id}" class="font-mono text-lg text-teal-600 font-bold">
+                            ${formatTime(seconds)}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            data-action="${task.isRunning ? "stop" : "start"}"
+                            data-id="${task.id}"
+                            class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-white cursor-pointer ${
+                                task.isRunning ? "bg-amber-600 hover:bg-amber-700" : "bg-teal-600 hover:bg-teal-700"
+                            }"
+                        >
+                            ${task.isRunning ? "Stop" : "Start"}
+                        </button>
+
+                        <button
+                            type="button"
+                            data-action="rename"
+                            data-id="${task.id}"
+                            class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium cursor-pointer"
+                        >
+                            Izmeni
+                        </button>
+
+                        <button
+                            type="button"
+                            data-action="delete"
+                            data-id="${task.id}"
+                            class="px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-sm font-medium cursor-pointer"
+                        >
+                            Obriši
+                        </button>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        data-action="${task.isRunning ? "stop" : "start"}"
-                        data-id="${task.id}"
-                        class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-white cursor-pointer ${task.isRunning ? "bg-amber-600 hover:bg-amber-700" : "bg-teal-600 hover:bg-teal-700"
-            }"
-                    >
-                        ${task.isRunning ? "Stop" : "Start"}
-                    </button>
+                <div data-role="rename-box" data-id="${task.id}" class="hidden mt-3 pt-3 border-t border-slate-100 space-y-2">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input
+                            type="text"
+                            data-role="rename-input"
+                            data-id="${task.id}"
+                            value="${task.title.replace(/"/g, "&quot;")}"
+                            placeholder="Naziv zadatka"
+                            class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
 
-                    <button
-                        type="button"
-                        data-action="rename"
-                        data-id="${task.id}"
-                        class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium cursor-pointer"
-                    >
-                        Izmeni
-                    </button>
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            placeholder="+ Minuti (opciono)"
+                            data-role="extra-minutes"
+                            data-id="${task.id}"
+                            class="w-full sm:w-40 px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
 
-                    <button
-                        type="button"
-                        data-action="delete"
-                        data-id="${task.id}"
-                        class="px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-sm font-medium cursor-pointer"
-                    >
-                        Obriši
-                    </button>
-                
-                </div>
-            </div>
+                        <input
+                            type="date"
+                            value="${getTodayDateString()}"
+                            data-role="extra-date"
+                            data-id="${task.id}"
+                            class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                    </div>
 
-            <div data-role="rename-box" data-id="${task.id}" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-                <input
-                    type="text"
-                    data-role="rename-input"
-                    data-id="${task.id}"
-                    value="${task.title.replace(/"/g, "&quot;")}"
-                    class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-                <div class="flex gap-2">
-                    <button
-                        type="button"
-                        data-action="confirm-rename"
-                        data-id="${task.id}"
-                        class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium cursor-pointer"
-                    >
-                        Sačuvaj
-                    </button>
-                    
-                    <button
-                        type="button"
-                        data-action="cancel-rename"
-                        data-id="${task.id}"
-                        class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium cursor-pointer"
-                    >
-                        Otkaži
-                    </button>
-                </div>
+                    <div class="flex justify-end gap-2">
+                        <button
+                            type="button"
+                            data-action="confirm-rename"
+                            data-id="${task.id}"
+                            class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium cursor-pointer"
+                        >
+                            Sačuvaj
+                        </button>
+
+                        <button
+                            type="button"
+                            data-action="cancel-rename"
+                            data-id="${task.id}"
+                            class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium cursor-pointer"
+                        >
+                            Otkaži
+                        </button>
+                    </div>
                 </div>
 
                 <div data-role="delete-box" data-id="${task.id}" class="hidden mt-3 pt-3 border-t border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-rose-50/60 p-3 rounded-lg">
                     <span class="text-sm text-rose-700">
                         Obrisati zadatak <strong>${task.title}</strong>?
                     </span>
-                <div class="flex gap-2">
-                    <button
-                        type="button"
-                        data-action="confirm-delete"
-                        data-id="${task.id}"
-                        class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium cursor-pointer"
-                    >
-                        Obriši
-                    </button>
-                    
-                    <button
-                        type="button"
-                        data-action="cancel-delete"
-                        data-id="${task.id}"
-                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium cursor-pointer"
-                    >
-                        Otkaži
-                    </button>
+
+                    <div class="flex gap-2">
+                        <button
+                            type="button"
+                            data-action="confirm-delete"
+                            data-id="${task.id}"
+                            class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium cursor-pointer"
+                        >
+                            Obriši
+                        </button>
+
+                        <button
+                            type="button"
+                            data-action="cancel-delete"
+                            data-id="${task.id}"
+                            class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium cursor-pointer"
+                        >
+                            Otkaži
+                        </button>
+                    </div>
                 </div>
             </div>
         
@@ -177,20 +209,29 @@ container.addEventListener("click", (e) => {
         toggleTaskBox(id, "delete-box", false)
         toggleTaskBox(id, "rename-box", true)
 
-        const input = container.querySelector(`input[data-role="rename-input"][data-id="${id}"]`)
+        const renameInput = container.querySelector(`input[data-role="rename-input"][data-id="${id}"]`)
 
-        if (input) {
-            input.focus()
-            input.select()
+        if (renameInput) {
+            renameInput.focus()
+            renameInput.select()
         }
 
     } else if (action === "cancel-rename") {
         toggleTaskBox(id, "rename-box", false)
     } else if (action === "confirm-rename") {
-        const input = container.querySelector(`input[data-role="rename-input"][data-id="${id}"]`)
-        if (input) {
-            renameTask(id, input.value)
+        const extraMinutes = container.querySelector(`input[data-role="extra-minutes"][data-id="${id}"]`);
+        const extraDate = container.querySelector(`input[data-role="extra-date"][data-id="${id}"]`);
+
+        const renameInput = container.querySelector(`input[data-role="rename-input"][data-id="${id}"]`)
+        if (renameInput) {
+            renameTask(id, renameInput.value)
         }
+
+        const minutesVal = extraMinutes ? Number(extraMinutes.value) : 0
+        if(minutesVal > 0){
+            addManualSession(id, extraMinutes.value, extraDate ? extraDate.value : "")
+        }
+
         render()
     }
 
