@@ -118,7 +118,7 @@ function renderReport(){
     const {seconds, sessionCount} = getTaskSecondsInRange(task, start, end, now)
     grandTotal += seconds
     if(seconds > 0 || sessionCount > 0){
-      rows.push({title: task.title, sessionCount, seconds})
+      rows.push({title: task.title, color: task.color || "#0d9488",  sessionCount, seconds})
     }
 
   }
@@ -140,7 +140,16 @@ function renderReport(){
   rowsEl.innerHTML = rows.map((row) => 
     `
       <tr>
-        <td class="py-3 px-4 font-medium text-slate-900">${row.title}</td>
+        <td class="py-3 px-4 font-medium text-slate-900">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span
+              class="w-3 h-3 rounded-full shrink-0 border border-black/10"
+              style="background-color: ${row.color};"
+              aria-hidden="true"
+            ></span>
+            <span class="break-words min-w-0">${row.title}</span>
+          </div>
+        </td>
         <td class="py-3 px-4 text-slate-500">${row.sessionCount}</td>
         <td class="py-3 px-4 text-right font-mono font-semibold text-teal-700">${formatTime(row.seconds)}</td>
       </tr>
