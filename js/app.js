@@ -4,7 +4,8 @@ import { addManualSession, addTask, deleteTask, formatTime, getCurrentTaskSecond
 const form = document.getElementById("task-form");
 const input = document.getElementById("task-input");
 const container = document.getElementById("tasks-container");
-const  defaultTitle = document.title
+const colorInput = document.getElementById("task-color");
+const defaultTitle = document.title
 
 
 function getTodayDateString(){
@@ -47,16 +48,24 @@ function render() {
     container.innerHTML = tasks.map((task) => {
 
         const seconds = getCurrentTaskSeconds(task, now)
+        const taskColor = task.color || "#0d9488"; 
 
         return `
 
            <div class="bg-white border border-slate-200 rounded-xl p-4">
                 <div class="flex items-center justify-between">
-                    <div class="min-w-0 flex-1 pr-3">
-                        <h2 class="font-semibold text-slate-900 break-words">${task.title}</h2>
-                        <p data-time-id="${task.id}" class="font-mono text-lg text-teal-600 font-bold">
-                            ${formatTime(seconds)}
-                        </p>
+                    <div class="min-w-0 flex-1 pr-3 flex items-center gap-3">
+                        <span
+                            class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10"
+                            style="background-color: ${taskColor};"
+                            aria-hidden="true"
+                        ></span>
+                        <div class="min-w-0 flex-1">
+                            <h2 class="font-semibold text-slate-900 break-words">${task.title}</h2>
+                            <p data-time-id="${task.id}" class="font-mono text-lg text-teal-600 font-bold">
+                                ${formatTime(seconds)}
+                            </p>
+                        </div>
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0">
@@ -181,7 +190,7 @@ function render() {
 form.addEventListener("submit", (e) => {
     e.preventDefault()
 
-    addTask(input.value)
+    addTask(input.value, colorInput ? colorInput.value : "#0d9488")
     input.value = ""
     input.focus()
     render()

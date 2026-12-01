@@ -11,7 +11,7 @@ export function saveTasks(tasks){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
 }
 
-export function addTask(title){
+export function addTask(title, color = "#0d9488"){
 
     const cleanTitle = title.trim()
     if(!cleanTitle) return getTasks()
@@ -20,6 +20,7 @@ export function addTask(title){
         id: crypto.randomUUID() ? crypto.randomUUID() : String(Date.now()),
         title: cleanTitle,
         createdAt: Date.now(),
+        color: color,
         totalSeconds: 0,
         isRunning: false,
         activeStartTime: null,

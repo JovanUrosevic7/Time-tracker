@@ -22,6 +22,15 @@
         <form id="task-form" class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3">
             <input id="task-input" type="text" required placeholder="Unesi naziv zadatka (npr. Učenje JavaScript-a)..."
                 class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            
+            <input
+                type="color"
+                id="task-color"
+                value="#0d9488"
+                aria-label="Boja zadatka"
+                class="h-10 w-12 p-1 rounded-lg border border-slate-300 bg-white cursor-pointer shrink-0"
+            />
+
             <button type="submit"
                 class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer">
                 + Dodaj zadatak
