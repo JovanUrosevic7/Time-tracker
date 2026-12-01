@@ -4,6 +4,8 @@ import { addManualSession, addTask, deleteTask, formatTime, getCurrentTaskSecond
 const form = document.getElementById("task-form");
 const input = document.getElementById("task-input");
 const container = document.getElementById("tasks-container");
+const  defaultTitle = document.title
+
 
 function getTodayDateString(){
     const now = new Date()
@@ -11,6 +13,20 @@ function getTodayDateString(){
     const m = String(now.getMonth() + 1).padStart(2, "0")
     const d = String(now.getDate()).padStart(2, "0")
     return `${y}-${m}-${d}`;
+}
+
+function updateDocumentTitle(tasks, now = Date.now()){
+
+    const runningTask = tasks.find((task) => task.isRunning)
+
+    if(!runningTask){
+        document.title = defaultTitle
+        return
+    }
+
+    const seconds = getCurrentTaskSeconds(runningTask, now)
+    document.title = `${formatTime(seconds)} - ${runningTask.title}`
+
 }
 
 function render() {
@@ -157,6 +173,8 @@ function render() {
 
     }).join("")
 
+
+    updateDocumentTitle(tasks, now)
 }
 
 
@@ -180,6 +198,8 @@ setInterval(() => {
             timeEl.textContent = formatTime(getCurrentTaskSeconds(task, now))
         }
     })
+
+    updateDocumentTitle(tasks, now)
 }, 1000);
 
 function toggleTaskBox(taskId, role, show) {
@@ -246,6 +266,24 @@ container.addEventListener("click", (e) => {
         render()
     }
 })
+
+
+document.addEventListener("visibilitychange", () => {
+    if(!document.hidden){
+        const now = Date.now()
+        const tasks = getTasks()
+
+        tasks.forEach((task) => {
+            const timeEl = document.querySelector(`[data-time-id="${task.id}"]`)
+            if(timeEl){
+                timeEl.textContent = formatTime(getCurrentTaskSeconds(task, now))
+            }
+        })
+
+        updateDocumentTitle(tasks, now)
+    }
+})
+
 
 render()
 
